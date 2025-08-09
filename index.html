@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Μάθε Γερμανικά - Εκπαιδευτική Εφαρμογή</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+            text-align: center;
+        }
+        header {
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            font-size: 1.5em;
+        }
+        main {
+            padding: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+        }
+        .flashcards-btn { background-color: #28a745; color: white; }
+        .quiz-btn { background-color: #ffc107; color: black; }
+        .snake-btn { background-color: #dc3545; color: white; }
+        #flashcards, #quiz, #snake {
+            display: none;
+            margin-top: 20px;
+        }
+        .flashcard {
+            background-color: white;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            display: inline-block;
+            min-width: 200px;
+        }
+    </style>
+</head>
+<body>
+<header>Μάθε Γερμανικά - Για Ελληνόφωνους Μαθητές</header>
+<main>
+    <button class="flashcards-btn" onclick="showSection('flashcards')">Flashcards</button>
+    <button class="quiz-btn" onclick="showSection('quiz')">Quiz</button>
+    <button class="snake-btn" onclick="showSection('snake')">Snake Game</button>
+
+    <section id="flashcards">
+        <h2>Flashcards</h2>
+        <div id="flashcard" class="flashcard">Κλικ για να δεις τη μετάφραση</div>
+        <br>
+        <button onclick="nextFlashcard()">Επόμενη</button>
+    </section>
+
+    <section id="quiz">
+        <h2>Quiz</h2>
+        <p id="question"></p>
+        <div id="answers"></div>
+    </section>
+
+    <section id="snake">
+        <h2>Snake Game</h2>
+        <canvas id="snakeCanvas" width="300" height="300" style="border:1px solid black;"></canvas>
+    </section>
+</main>
+
+<script>
+    // Pedagogical Strategy: spaced repetition, immediate feedback, gamification
+    const flashcards = [
+        {de: "Haus", el: "Σπίτι"},
+        {de: "Buch", el: "Βιβλίο"},
+        {de: "Baum", el: "Δέντρο"},
+        {de: "Wasser", el: "Νερό"}
+    ];
+    let flashIndex = 0;
+    let showingTranslation = false;
+    document.getElementById('flashcard').onclick = () => {
+        const card = flashcards[flashIndex];
+        if (showingTranslation) {
+            document.getElementById('flashcard').innerText = card.de;
+        } else {
+            document.getElementById('flashcard').innerText = card.el;
+        }
+        showingTranslation = !showingTranslation;
+    };
+    function nextFlashcard() {
+        flashIndex = (flashIndex + 1) % flashcards.length;
+        document.getElementById('flashcard').innerText = flashcards[flashIndex].de;
+        showingTranslation = false;
+    }
+    // Quiz
+    const quizQuestions = [
+        {q: "Ποια είναι η γερμανική λέξη για 'Νερό';", options: ["Haus", "Buch", "Wasser"], correct: 2},
+        {q: "Ποια είναι η γερμανική λέξη για 'Σπίτι';", options: ["Haus", "Baum", "Buch"], correct: 0}
+    ];
+    let quizIndex = 0;
+    function loadQuiz() {
+        const question = quizQuestions[quizIndex];
+        document.getElementById('question').innerText = question.q;
+        const answersDiv = document.getElementById('answers');
+        answersDiv.innerHTML = "";
+        question.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.onclick = () => {
+                if (idx === question.correct) {
+                    alert('Σωστά!');
+                } else {
+                    alert('Λάθος, προσπάθησε ξανά.');
+                }
+                quizIndex = (quizIndex + 1) % quizQuestions.length;
+                loadQuiz();
+            };
+            answersDiv.appendChild(btn);
+        });
+    }
+    // Snake Game
+    const canvas = document.getElementById("snakeCanvas");
+    const ctx = canvas.getContext("2d");
+    const box = 10;
+    let snake = [{x: 50, y: 50}];
+    let direction = "RIGHT";
+    let food = {x: Math.floor(Math.random()*30)*10, y: Math.floor(Math.random()*30)*10};
+    document.addEventListener("keydown", event => {
+        if (event.key === "ArrowUp" && direction !== "DOWN") direction = "UP";
+        if (event.key === "ArrowDown" && direction !== "UP") direction = "DOWN";
+        if (event.key === "ArrowLeft" && direction !== "RIGHT") direction = "LEFT";
+        if (event.key === "ArrowRight" && direction !== "LEFT") direction = "RIGHT";
+    });
+    function draw() {
+        ctx.clearRect(0, 0, 300, 300);
+        for (let i = 0; i < snake.length; i++) {
+            ctx.fillStyle = i === 0 ? "green" : "lightgreen";
+            ctx.fillRect(snake[i].x, snake[i].y, box, box);
+        }
+        ctx.fillStyle = "red";
+        ctx.fillRect(food.x, food.y, box, box);
+        let headX = snake[0].x;
+        let headY = snake[0].y;
+        if (direction === "UP") headY -= box;
+        if (direction === "DOWN") headY += box;
+        if (direction === "LEFT") headX -= box;
+        if (direction === "RIGHT") headX += box;
+        if (headX === food.x && headY === food.y) {
+            food = {x: Math.floor(Math.random()*30)*10, y: Math.floor(Math.random()*30)*10};
+        } else {
+            snake.pop();
+        }
+        const newHead = {x: headX, y: headY};
+        if (headX < 0 || headY < 0 || headX >= 300 || headY >= 300 || snake.some(s => s.x === headX && s.y === headY)) {
+            clearInterval(game);
+            alert("Game Over");
+        }
+        snake.unshift(newHead);
+    }
+    let game = setInterval(draw, 100);
+    // Show sections
+    function showSection(id) {
+        document.getElementById('flashcards').style.display = 'none';
+        document.getElementById('quiz').style.display = 'none';
+        document.getElementById('snake').style.display = 'none';
+        document.getElementById(id).style.display = 'block';
+        if (id === 'quiz') loadQuiz();
+    }
+</script>
+</body>
+</html>
